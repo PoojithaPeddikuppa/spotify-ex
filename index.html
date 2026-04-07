@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Clone</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial,sans-serif;
+        }
+
+        body{
+            background:#121212;
+            color:white;
+        }
+
+        .sidebar{
+            position:fixed;
+            top:0;
+            left:0;
+            width:270px;
+            height:100vh;
+            background:#000;
+            padding:20px 15px;
+            overflow-y:auto;
+        }
+
+        .logo{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            margin-bottom:30px;
+            padding:10px 12px;
+        }
+
+        .logo i{
+            font-size:42px;
+            color:#1DB954;
+        }
+
+        .logo span{
+            font-size:32px;
+            font-weight:700;
+            color:white;
+        }
+
+        .profile-btn{
+            width:100%;
+            border:none;
+            background:#1c1c1c;
+            color:white;
+            padding:12px 15px;
+            border-radius:18px;
+            display:flex;
+            align-items:center;
+            gap:12px;
+            font-size:18px;
+            font-weight:600;
+        }
+
+        .profile-img{
+            width:45px;
+            height:45px;
+            border-radius:50%;
+        }
+
+        .profile-menu{
+            width:100%;
+            background:#1c1c1c;
+            border:none;
+            border-radius:18px;
+            margin-top:10px;
+            overflow:hidden;
+        }
+
+        .profile-menu .dropdown-item{
+            color:white;
+            padding:12px 18px;
+        }
+
+        .profile-menu .dropdown-item:hover{
+            background:#2a2a2a;
+            color:white;
+        }
+
+        .profile-menu i{
+            width:25px;
+            color:#1DB954;
+        }
+
+        .menu{
+            display:flex;
+            flex-direction:column;
+            gap:10px;
+            margin-top:25px;
+        }
+
+        .menu-link{
+            color:#b3b3b3;
+            text-decoration:none;
+            padding:14px 16px;
+            border-radius:14px;
+            font-size:17px;
+            transition:.3s;
+            display:block;
+        }
+
+        .menu-link i{
+            width:25px;
+            margin-right:10px;
+        }
+
+        .menu-link:hover,
+        .menu-link.active{
+            background:#1DB954;
+            color:white;
+        }
+
+        .main-content{
+            margin-left:270px;
+            padding:25px 35px;
+        }
+
+        .search-bar{
+            position:sticky;
+            top:0;
+            z-index:100;
+            background:#121212;
+            padding-bottom:20px;
+            margin-bottom:25px;
+        }
+
+        .search-bar input{
+            width:100%;
+            background:#1f1f1f;
+            border:none;
+            outline:none;
+            padding:16px 24px;
+            border-radius:30px;
+            color:white;
+            font-size:17px;
+        }
+
+        .search-bar input::placeholder{
+            color:#b3b3b3;
+        }
+
+        .hero-banner{
+            position:relative;
+            width:100%;
+            height:340px;
+            border-radius:28px;
+            overflow:hidden;
+            margin-bottom:35px;
+        }
+
+        .hero-banner img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            filter:brightness(50%);
+        }
+
+        .hero-text{
+            position:absolute;
+            top:50%;
+            left:50px;
+            transform:translateY(-50%);
+        }
+
+        .hero-text h1{
+            font-size:60px;
+            font-weight:700;
+            margin-bottom:10px;
+        }
+
+        .hero-text p{
+            font-size:20px;
+            color:#ddd;
+            margin-bottom:20px;
+        }
+
+        .hero-btn{
+            background:#1DB954;
+            border:none;
+            color:white;
+            padding:14px 28px;
+            border-radius:30px;
+            font-size:18px;
+            font-weight:600;
+        }
+
+        .title{
+            font-size:32px;
+            margin-bottom:25px;
+            font-weight:700;
+        }
+
+        .songs-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+            gap:25px;
+        }
+
+        .song-card{
+            background:#181818;
+            border-radius:22px;
+            padding:15px;
+            position:relative;
+            transition:.3s;
+        }
+
+        .song-card:hover{
+            background:#242424;
+            transform:translateY(-8px);
+        }
+
+        .song-card img{
+            width:100%;
+            height:250px;
+            object-fit:cover;
+            border-radius:18px;
+        }
+
+        .song-info{
+            margin-top:15px;
+        }
+
+        .song-info h3{
+            font-size:22px;
+            margin-bottom:5px;
+        }
+
+        .song-info p{
+            color:#b3b3b3;
+        }
+
+        .play-btn{
+            position:absolute;
+            bottom:20px;
+            right:20px;
+            width:55px;
+            height:55px;
+            border:none;
+            border-radius:50%;
+            background:#1DB954;
+            color:white;
+            font-size:20px;
+            cursor:pointer;
+        }
+
+        audio{
+            display:none;
+        }
+
+        @media(max-width:900px){
+            .sidebar{
+                width:100%;
+                height:auto;
+                position:relative;
+            }
+
+            .main-content{
+                margin-left:0;
+                padding:20px;
+            }
+
+            .hero-text h1{
+                font-size:38px;
+            }
+
+            .hero-text p{
+                font-size:16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">
+        <i class="fa-brands fa-spotify"></i>
+        <span>Spotify</span>
+    </div>
+
+    <div class="dropdown">
+        <button class="profile-btn dropdown-toggle" data-bs-toggle="dropdown">
+            <img src="https://i.pravatar.cc/100?img=5" class="profile-img">
+            <span>Poojitha</span>
+        </button>
+
+        <ul class="dropdown-menu profile-menu">
+            <li><a class="dropdown-item" href="#"><i class="fa-solid fa-user-plus"></i> Add Account</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fa-solid fa-bell"></i> What's New</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fa-solid fa-clock-rotate-left"></i> Recents</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fa-solid fa-fire"></i> Your Updates</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fa-solid fa-gear"></i> Settings & Privacy</a></li>
+        </ul>
+    </div>
+
+    <div class="menu">
+        <a href="index.html" class="menu-link active"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="search.html" class="menu-link"><i class="fa-solid fa-magnifying-glass"></i> Search</a>
+        <a href="library.html" class="menu-link"><i class="fa-solid fa-book"></i> Your Library</a>
+        <a href="premium.html" class="menu-link"><i class="fa-solid fa-crown"></i> Premium</a>
+        <a href="playlist.html" class="menu-link"><i class="fa-solid fa-circle-plus"></i> Create Playlist</a>
+        <a href="liked.html" class="menu-link"><i class="fa-solid fa-heart"></i> Liked Songs</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="search-bar">
+        <input type="text" placeholder="Search">
+    </div>
+
+    <div class="hero-banner">
+        <img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1400" alt="banner">
+
+        <div class="hero-text">
+            <h1>Feel The Music</h1>
+            <p>Listen to your favourite songs anytime, anywhere.</p>
+            <button class="hero-btn">
+                <i class="fa-solid fa-play"></i> Play Now
+            </button>
+        </div>
+    </div>
+
+    <h2 class="title">Trending Songs</h2>
+
+    <div class="songs-grid">
+
+        <div class="song-card">
+            <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500" alt="">
+            <div class="song-info">
+                <h3>They call this love</h3>
+                <p>Artist 1</p>
+            </div>
+            <button class="play-btn">
+                <i class="fa-solid fa-play"></i>
+            </button>
+            <audio src="songs/song1.mp3"></audio>
+        </div>
+
+        <div class="song-card">
+            <img src="https://images.unsplash.com/photo-1507874457470-272b3c8d8ee2?w=500" alt="">
+            <div class="song-info">
+                <h3>Wanna Be Yours</h3>
+                <p>Artist 2</p>
+            </div>
+            <button class="play-btn">
+                <i class="fa-solid fa-play"></i>
+            </button>
+            <audio src="songs/song2.mp3"></audio>
+        </div>
+
+        <div class="song-card">
+            <img src="https://images.unsplash.com/photo-1495435229349-e86db7bfa013?w=500" alt="">
+            <div class="song-info">
+                <h3>Paaro</h3>
+                <p>Artist 3</p>
+            </div>
+            <button class="play-btn">
+                <i class="fa-solid fa-play"></i>
+            </button>
+            <audio src="songs/song3.mp3"></audio>
+        </div>
+
+        <div class="song-card">
+            <img src="https://images.unsplash.com/photo-1485579149621-3123dd979885?w=500" alt="">
+            <div class="song-info">
+                <h3>Sayonara</h3>
+                <p>Artist 4</p>
+            </div>
+            <button class="play-btn">
+                <i class="fa-solid fa-play"></i>
+            </button>
+            <audio src="songs/song-4.mp3"></audio>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
